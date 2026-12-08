@@ -1,4 +1,3 @@
-
 """
 FastAPI Main Application Entrypoint.
 Initializes middleware, routers, and centralized error handling.
@@ -9,8 +8,8 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from backend.app.core.config import get_settings
@@ -19,6 +18,7 @@ from backend.app.core.logging import CorrelationIdMiddleware, setup_logging
 from backend.app.api.v1.health import router as health_router
 from backend.app.api.v1.auth import router as auth_router
 from backend.app.api.v1.leads import router as leads_router
+from backend.app.api.v1.lead_status import router as lead_status_router
 from backend.app.api.v1.enrichment import router as enrichment_router
 from backend.app.api.v1.verification import router as verification_router
 from backend.app.api.v1.campaigns import router as campaigns_router
@@ -26,6 +26,7 @@ from backend.app.api.v1.drafts import router as drafts_router
 from backend.app.api.v1.approvals import router as approvals_router
 from backend.app.api.v1.suppression import router as suppression_router
 from backend.app.api.v1.webhooks import router as webhooks_router
+from backend.app.api.v1.callbacks import router as callbacks_router
 from backend.app.api.v1.error_center import router as error_center_router
 
 logger = logging.getLogger(__name__)
@@ -191,10 +192,10 @@ def create_application() -> FastAPI:
 
     api_v1_prefix = "/api/v1"
 
-    # Register API v1 routers
     app.include_router(health_router, prefix=api_v1_prefix)
     app.include_router(auth_router, prefix=api_v1_prefix)
     app.include_router(leads_router, prefix=api_v1_prefix)
+    app.include_router(lead_status_router, prefix=api_v1_prefix)
     app.include_router(enrichment_router, prefix=api_v1_prefix)
     app.include_router(verification_router, prefix=api_v1_prefix)
     app.include_router(campaigns_router, prefix=api_v1_prefix)
@@ -205,6 +206,7 @@ def create_application() -> FastAPI:
     app.include_router(approvals_router, prefix=api_v1_prefix)
     app.include_router(suppression_router, prefix=api_v1_prefix)
     app.include_router(webhooks_router, prefix=api_v1_prefix)
+    app.include_router(callbacks_router, prefix=api_v1_prefix)
     app.include_router(error_center_router, prefix=api_v1_prefix)
 
     @app.get("/", tags=["Root"])

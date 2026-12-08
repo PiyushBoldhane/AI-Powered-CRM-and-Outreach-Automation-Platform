@@ -1,4 +1,3 @@
-
 """Tests for lead contact email verification."""
 
 from datetime import datetime, timezone

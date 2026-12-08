@@ -1,63 +1,43 @@
+﻿/**
+ * Returns [{ type: 'same' | 'add' | 'del', text }] describing how to turn
+ * `before` into `after`, computed on words (whitespace is kept as tokens so
+ * the rendered text keeps its original line breaks).
+ */
+export function diffWords(before, after) {
+  const a = before.split(/(\s+)/).filter((t) => t !== '')
+  const b = after.split(/(\s+)/).filter((t) => t !== '')
+  const n = a.length
+  const m = b.length
 
-export function diffWords(before = '', after = '') {
-  const tokenize = (text) => text.match(/\s+|[^\s]+/g) || []
-
-  const oldWords = tokenize(String(before))
-  const newWords = tokenize(String(after))
-
-  const dp = Array.from(
-    { length: oldWords.length + 1 },
-    () => Array(newWords.length + 1).fill(0)
-  )
-
-  for (let i = oldWords.length - 1; i >= 0; i--) {
-    for (let j = newWords.length - 1; j >= 0; j--) {
-      dp[i][j] = oldWords[i] === newWords[j]
-        ? 1 + dp[i + 1][j + 1]
-        : Math.max(dp[i + 1][j], dp[i][j + 1])
+  // Longest-common-subsequence table.
+  const lcs = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0))
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      lcs[i][j] = a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1])
     }
   }
 
   const parts = []
-
-  function push(type, text) {
-    if (!text) return
-
+  const push = (type, text) => {
     const last = parts[parts.length - 1]
-
-    if (last && last.type === type) {
-      last.text += text
-    } else {
-      parts.push({ type, text })
-    }
+    if (last && last.type === type) last.text += text
+    else parts.push({ type, text })
   }
 
   let i = 0
   let j = 0
-
-  while (i < oldWords.length && j < newWords.length) {
-    if (oldWords[i] === newWords[j]) {
-      push('same', oldWords[i])
+  while (i < n && j < m) {
+    if (a[i] === b[j]) {
+      push('same', a[i])
       i++
       j++
-    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
-      push('del', oldWords[i])
-      i++
+    } else if (lcs[i + 1][j] >= lcs[i][j + 1]) {
+      push('del', a[i++])
     } else {
-      push('add', newWords[j])
-      j++
+      push('add', b[j++])
     }
   }
-
-  while (i < oldWords.length) {
-    push('del', oldWords[i])
-    i++
-  }
-
-  while (j < newWords.length) {
-    push('add', newWords[j])
-    j++
-  }
-
+  while (i < n) push('del', a[i++])
+  while (j < m) push('add', b[j++])
   return parts
 }
